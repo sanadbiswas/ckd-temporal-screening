@@ -4,40 +4,35 @@ Temporal validation of a non-laboratory machine-learning framework for
 CKD screening in U.S. adults (NHANES 2017–2018 development, NHANES
 2021–2023 temporal validation).
 
-## How to reproduce the results (Google Colab)
+## Main entry point (local Windows workstation)
 
-All published values were produced, and are verified, on Google Colab
-(Linux) with the package versions pinned in `ckd-runner-colab.ipynb`.
-
-1. Download this repository and place its folder in Google Drive under
-   `My Drive/CKD-Paper-Final/` (any folder name is fine; the runner looks
-   for the folder that contains `pipeline_runner.py` and `modules/`).
-2. Put `ckd-runner-colab.ipynb` in `My Drive/CKD-Paper-Final/` and open it
-   in Colab.
-3. Runtime -> Run all. If the runtime restarts while package versions are
-   being pinned, choose Run all again.
-
-The runner executes every stage in order through `pipeline_runner.py`
-(modules 00-41), stops if either reproduction check fails, and writes
+Folder layout (the notebook sits next to the project folder, not inside it):
 
 ```text
-mlwa_results/                  primary results (original submission)
-mlwa_results/revision_round1/  additional analyses (revision 1)
-mlwa_results/figure_data/      the numbers behind each figure
-mlwa_results/figures/          Figures 1-6 and Supplementary Figure S1
+D:\Research\CKD-Paper-Final\
+├── ckd-runner.ipynb
+└── ckd-project\
+    ├── pipeline_runner.py
+    ├── requirements.txt
+    ├── nhanes_ckd_risk_clean.csv
+    ├── modules\
+    └── mlwa_results\          (created by the run)
 ```
 
-The results of the run reported in the manuscript are archived in
-`mlwa_results_revision1.zip`.
+Anaconda Prompt:
 
-To redraw or restyle a figure without re-running the pipeline:
-`python make_figures.py` (all figures) or `python make_figures.py 1 4`.
+```bat
+conda activate D:\conda_envs\xgb-paper
+cd /d D:\Research\CKD-Paper-Final
+pip install -r ckd-project\requirements.txt
+jupyter lab
+```
 
-Note on platforms: results reproduce exactly on Linux with the pinned
-versions. On Windows, the XGBoost build selects a different
-hyperparameter in one cross-validation fold, so XGBoost values in the
-model comparison differ slightly; the selected model and all of its
-results are unaffected.
+Open `ckd-runner.ipynb`, then Kernel → Restart Kernel and Run All Cells.
+The runner executes every stage in order through `pipeline_runner.py`, so
+each module remains inspectable while sharing the research state that later
+stages need. `PROJECT_ROOT` is set in section 2 of the notebook; every
+module resolves its files relative to it.
 
 ## Data
 
@@ -105,6 +100,17 @@ answers, e.g. `R1c3_` = Reviewer 1, comment 3):
 | `37_correlated_importance.py` | Predictor correlation; grouped permutation importance | R3 minor 3 |
 | `38_blood_pressure_protocol.py` | Auscultatory vs oscillometric BP (BPXO_J) | R4 minor |
 | `39_revision_summary.py` | `REVIEWER_COMMENT_OUTPUT_MAP.csv`, `REVISION_KEY_NUMBERS.json`, revision reproducibility record | all |
+
+## Revision round 2 (module 42)
+
+| Module | Content |
+|---|---|
+| `42_revision_round2.py` | Model versus risk-factor rules at the development-matched threshold and at equal temporal testing capacity (unweighted and survey-weighted); the same comparison among adults without diagnosed diabetes; evaluation after removing adults who report having been told they had weak or failing kidneys (KIQ022, `KIQ_U_L.XPT`); details of the weighted-sensitivity interval; survey-weighted decision curves. |
+
+Module 42 re-uses the frozen temporal predictions. It refits nothing and
+changes no earlier result. Outputs are written to
+`mlwa_results/revision_round2/`. It runs in under a minute after the rest
+of the pipeline has finished.
 
 ## Design principles of the revision
 

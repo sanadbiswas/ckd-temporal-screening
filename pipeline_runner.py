@@ -157,6 +157,13 @@ class CKDPipelineRunner:
     def make_figures(self):
         return self._run("modules/41_make_figures.py")
 
+    # ------------------------------------------------------------------
+    # Revision round 2 (MLWA-D-26-01812R1). Re-uses the frozen temporal
+    # predictions; nothing is refitted.
+    # ------------------------------------------------------------------
+    def run_revision_round2(self):
+        return self._run("modules/42_revision_round2.py")
+
     def get(self, name, default=None):
         return self.namespace.get(name, default)
 
